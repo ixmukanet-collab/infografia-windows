@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows — Infografía interactiva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --indigo-950:#12162c;
+    --indigo-800:#222a55;
+    --indigo-700:#2c3568;
+    --cloud:#f4f6fc;
+    --cloud-2:#e7ebf7;
+    --sky:#3f8ee0;
+    --sky-dark:#2568b8;
+    --teal:#22c3a6;
+    --amber:#ffb238;
+    --coral:#ff6f6f;
+    --ink:#171b33;
+    --muted:#5c6180;
+    --white:#ffffff;
+    --radius:14px;
+    --shadow:0 10px 30px -10px rgba(18,22,44,0.25);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    background:var(--cloud);
+    padding-bottom:78px; /* room for taskbar */
+  }
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif; margin:0;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  /* ---------- Title bar (whole page = one big "window") ---------- */
+  .titlebar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--indigo-950);
+    color:#c7cdf0;
+    padding:10px 18px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;
+    letter-spacing:.02em;
+  }
+  .titlebar .name{display:flex; align-items:center; gap:10px;}
+  .panes{display:inline-grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:2px; width:14px; height:14px;}
+  .panes span{background:var(--sky);}
+  .panes span:nth-child(2){background:var(--teal);}
+  .panes span:nth-child(3){background:var(--amber);}
+  .panes span:nth-child(4){background:var(--coral);}
+  .controls{display:flex; gap:14px; opacity:.75;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:linear-gradient(180deg, var(--indigo-950) 0%, var(--indigo-800) 70%, var(--indigo-700) 100%);
+    color:var(--white);
+    padding:64px 20px 90px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size:42px 42px;
+    mask-image:radial-gradient(ellipse at 50% 0%, black 40%, transparent 75%);
+  }
+  .hero-inner{max-width:920px; margin:0 auto; position:relative; text-align:center;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:var(--teal);
+    display:inline-block;
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(44px,9vw,84px);
+    line-height:.95;
+    font-weight:700;
+    letter-spacing:-.02em;
+  }
+  .hero h1 span{color:var(--sky);}
+  .hero p.lede{
+    max-width:560px; margin:22px auto 0;
+    color:#c7cdf0; font-size:17px; line-height:1.6;
+  }
+  .hero-cta{
+    margin-top:32px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 22px; border-radius:999px; border:1px solid transparent;
+    font-weight:600; font-size:14px; cursor:pointer; text-decoration:none;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--sky); color:#fff; box-shadow:0 8px 20px -6px rgba(63,142,224,.6);}
+  .btn-ghost{background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.25);}
+
+  /* desktop icon strip */
+  .desktop-icons{
+    max-width:760px; margin:52px auto 0; position:relative;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); gap:6px;
+  }
+  .dicon{
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:12px 6px; border-radius:10px; color:#dfe4fb; font-size:11.5px;
+    text-align:center;
+  }
+  .dicon .glyph{
+    width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15);
+  }
+  .dicon .glyph svg{width:24px; height:24px;}
+
+  /* ---------- Sections ---------- */
+  section{max-width:1080px; margin:0 auto; padding:70px 20px;}
+  .section-head{max-width:640px; margin:0 auto 40px; text-align:center;}
+  .section-head .eyebrow{color:var(--sky-dark);}
+  .section-head h2{font-size:clamp(28px,4vw,38px); letter-spacing:-.01em;}
+  .section-head p{color:var(--muted); margin-top:12px; line-height:1.6; font-size:15.5px;}
+
+  /* intro */
+  .intro-card{
+    background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:34px; display:grid; grid-template-columns:1.1fr .9fr; gap:32px; align-items:center;
+  }
+  .intro-card p{color:var(--muted); line-height:1.75; font-size:15.5px;}
+  .intro-card .fact-box{
+    background:var(--cloud-2); border-radius:10px; padding:18px 20px; font-size:14px; color:var(--ink);
+  }
+  .intro-card .fact-box .num{font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--sky-dark); font-size:22px; display:block;}
+
+  /* tiles (Start-menu style) */
+  .tiles{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    grid-auto-rows:100px;
+    gap:10px;
+  }
+  .tile{
+    border-radius:12px; padding:16px; color:#fff; position:relative; overflow:hidden;
+    display:flex; flex-direction:column; justify-content:space-between;
+    cursor:default; transition:transform .15s ease;
+  }
+  .tile:hover{transform:translateY(-3px);}
+  .tile h3{font-size:15px; font-weight:600; line-height:1.25;}
+  .tile p{font-size:12px; margin:0; opacity:.92; line-height:1.4;}
+  .tile .glyph{width:26px; height:26px; opacity:.95;}
+  .t-w2{grid-column:span 2;}
+  .t-w3{grid-column:span 3;}
+  .t-h2{grid-row:span 2;}
+  .c1{background:linear-gradient(135deg,var(--sky),var(--sky-dark));}
+  .c2{background:linear-gradient(135deg,#2fd6bb,var(--teal));}
+  .c3{background:linear-gradient(135deg,#ffc55c,var(--amber));color:#3a2a00;}
+  .c4{background:linear-gradient(135deg,#7d7fe0,#4d51b8);}
+  .c5{background:linear-gradient(135deg,#ff8a8a,var(--coral));}
+  .c6{background:linear-gradient(135deg,#4b5a86,var(--indigo-700));}
+
+  /* timeline */
+  .timeline{
+    display:flex; gap:0; overflow-x:auto; padding:10px 4px 20px;
+    scrollbar-width:thin;
+  }
+  .tl-item{
+    min-width:170px; flex:1;
+    border-left:2px solid var(--cloud-2);
+    padding:0 18px 8px; position:relative;
+  }
+  .tl-item::before{
+    content:""; position:absolute; left:-7px; top:0; width:12px; height:12px; border-radius:50%;
+    background:var(--sky); border:3px solid var(--white); box-shadow:0 0 0 2px var(--sky);
+  }
+  .tl-item .yr{font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--sky-dark); font-size:13px;}
+  .tl-item h3{font-size:16px; margin:6px 0 6px;}
+  .tl-item p{font-size:12.5px; color:var(--muted); line-height:1.5; margin:0;}
+
+  /* uses */
+  .uses-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  .use-card{
+    background:var(--white); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .use-card .glyph{
+    width:38px; height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    background:var(--cloud-2);
+  }
+  .use-card .glyph svg{width:20px; height:20px; color:var(--sky-dark);}
+  .use-card h3{font-size:15px;}
+  .use-card p{font-size:13px; color:var(--muted); line-height:1.55; margin:0;}
+
+  /* ---------- Quiz / actividad ---------- */
+  .quiz-window{
+    background:var(--indigo-950); border-radius:18px; color:#fff; overflow:hidden; box-shadow:var(--shadow);
+  }
+  .quiz-titlebar{
+    background:rgba(255,255,255,.06); padding:12px 18px; display:flex; align-items:center; justify-content:space-between;
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#c7cdf0; border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .quiz-body{padding:30px;}
+  .quiz-progress{display:flex; align-items:center; justify-content:space-between; margin-bottom:22px;}
+  .quiz-progress .score{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--teal);}
+  .bar-track{flex:1; height:6px; background:rgba(255,255,255,.12); border-radius:99px; margin:0 16px; overflow:hidden;}
+  .bar-fill{height:100%; width:0%; background:var(--teal); transition:width .3s ease;}
+  #quiz-question{font-size:19px; font-weight:600; margin-bottom:20px; line-height:1.4; min-height:52px;}
+  .options{display:grid; gap:10px;}
+  .opt-btn{
+    text-align:left; padding:14px 16px; border-radius:10px; border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.05); color:#fff; font-size:14.5px; cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .opt-btn:hover:not(:disabled){background:rgba(255,255,255,.12);}
+  .opt-btn.correct{background:rgba(34,196,166,.25); border-color:var(--teal);}
+  .opt-btn.wrong{background:rgba(255,111,111,.22); border-color:var(--coral);}
+  .opt-btn:disabled{cursor:default;}
+  .quiz-feedback{margin-top:16px; font-size:13.5px; color:#c7cdf0; min-height:20px;}
+  .quiz-footer{display:flex; justify-content:flex-end; margin-top:22px; gap:10px;}
+  .quiz-result{text-align:center; padding:30px 10px;}
+  .quiz-result .big{font-family:'JetBrains Mono',monospace; font-size:40px; color:var(--teal); font-weight:700;}
+  .quiz-result p{color:#c7cdf0; margin-top:8px; font-size:14px;}
+
+  /* ---------- Taskbar ---------- */
+  .taskbar{
+    position:fixed; bottom:0; left:0; right:0; height:58px; z-index:60;
+    background:rgba(18,22,44,.92); backdrop-filter:blur(10px);
+    display:flex; align-items:center; padding:0 14px; gap:10px;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .start-btn{
+    display:flex; align-items:center; gap:8px; background:var(--sky); color:#fff; border:none;
+    padding:9px 16px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer;
+  }
+  .taskbar-search{
+    flex:1; max-width:280px; display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.08); border-radius:8px; padding:8px 12px; color:#aab0d6; font-size:12.5px;
+  }
+  .task-nav{display:flex; gap:6px; margin-left:auto;}
+  .task-nav a{
+    display:flex; align-items:center; gap:6px; padding:8px 12px; border-radius:8px; font-size:12.5px;
+    color:#dfe4fb; text-decoration:none; background:rgba(255,255,255,.05);
+  }
+  .task-nav a:hover{background:rgba(255,255,255,.14);}
+  .clock{
+    font-family:'JetBrains Mono',monospace; color:#dfe4fb; font-size:12.5px; text-align:right; padding-left:8px;
+    border-left:1px solid rgba(255,255,255,.12); margin-left:6px;
+  }
+
+  footer.credits{
+    text-align:center; padding:26px 20px 0; color:var(--muted); font-size:12px;
+  }
+
+  @media (max-width: 860px){
+    .intro-card{grid-template-columns:1fr;}
+    .tiles{grid-template-columns:repeat(2,1fr); grid-auto-rows:110px;}
+    .t-w2,.t-w3{grid-column:span 2;}
+    .uses-grid{grid-template-columns:1fr 1fr;}
+    .task-nav a span.label{display:none;}
+    .taskbar-search{display:none;}
+  }
+  @media (max-width: 560px){
+    .uses-grid{grid-template-columns:1fr;}
+    .tiles{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="name"><span class="panes"><span></span><span></span><span></span><span></span></span> infografia-windows.exe</div>
+  <div class="controls">─ &nbsp; □ &nbsp; ✕</div>
+</div>
+
+<!-- HERO -->
+<section class="hero" style="padding-top:64px;">
+  <div class="hero-inner">
+    <span class="eyebrow">Sistema operativo</span>
+    <h1>Windows<span>.</span></h1>
+    <p class="lede">El sistema operativo de Microsoft que convirtió la computadora personal en una herramienta cotidiana: gráfica, multitarea y presente en millones de hogares, escuelas y empresas.</p>
+    <div class="hero-cta">
+      <a href="#actividad" class="btn btn-primary">🎮 Ir a la actividad interactiva</a>
+      <a href="#caracteristicas" class="btn btn-ghost">Ver características</a>
+    </div>
+
+    <div class="desktop-icons">
+      <div class="dicon">
+        <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#8fd9ff" stroke-width="1.6"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 20h8M12 17v3"/></svg></div>
+        Interfaz gráfica
+      </div>
+      <div class="dicon">
+        <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#8fffe6" stroke-width="1.6"><rect x="3" y="6" width="7" height="6" rx="1"/><rect x="14" y="6" width="7" height="6" rx="1"/><rect x="3" y="14" width="7" height="4" rx="1"/><rect x="14" y="14" width="7" height="4" rx="1"/></svg></div>
+        Multitarea
+      </div>
+      <div class="dicon">
+        <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd98f" stroke-width="1.6"><path d="M12 3l7 3.5v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9v-5L12 3z"/></svg></div>
+        Seguridad
+      </div>
+      <div class="dicon">
+        <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#ff9f9f" stroke-width="1.6"><path d="M4 5h16v11H4z"/><path d="M2 19h20"/></svg></div>
+        Compatibilidad
+      </div>
+      <div class="dicon">
+        <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#c3c6ff" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="3"/></svg></div>
+        Personalización
+      </div>
+      <div class="dicon">
+        <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#a8c8ff" stroke-width="1.6"><path d="M4 17l5-9 4 6 3-4 4 7"/></svg></div>
+        Productividad
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="section-head">
+    <span class="eyebrow mono">¿Qué es?</span>
+    <h2>Un sistema operativo, no un programa más</h2>
+  </div>
+  <div class="intro-card">
+    <p>Windows es el <strong>sistema operativo</strong> desarrollado por Microsoft: el software base que administra el hardware de la computadora (procesador, memoria, pantalla, dispositivos) y permite que todos los demás programas funcionen. Se lanzó por primera vez en 1985 y desde entonces se convirtió en el sistema operativo de escritorio más utilizado del mundo, gracias a su interfaz gráfica accesible y su enorme compatibilidad con programas y equipos.</p>
+    <div class="fact-box">
+      <span class="num">1985</span>
+      Año de lanzamiento de la primera versión, Windows 1.0, que introdujo ventanas, menús e íconos en lugar de comandos de texto.
+    </div>
+  </div>
+</section>
+
+<!-- CARACTERISTICAS -->
+<section id="caracteristicas">
+  <div class="section-head">
+    <span class="eyebrow mono">Características</span>
+    <h2>Lo que define a Windows</h2>
+    <p>Un vistazo tipo "menú inicio" a los rasgos que lo hacen reconocible y funcional.</p>
+  </div>
+  <div class="tiles">
+    <div class="tile c1 t-w2 t-h2">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 20h8M12 17v3"/></svg>
+      <div><h3>Interfaz gráfica (GUI)</h3><p>Ventanas, íconos y menús que se manejan con clics, sin necesidad de escribir comandos.</p></div>
+    </div>
+    <div class="tile c2 t-w2">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="6" width="7" height="6" rx="1"/><rect x="14" y="6" width="7" height="6" rx="1"/><rect x="3" y="14" width="7" height="4" rx="1"/><rect x="14" y="14" width="7" height="4" rx="1"/></svg>
+      <div><h3>Multitarea</h3><p>Permite abrir y usar varios programas al mismo tiempo.</p></div>
+    </div>
+    <div class="tile c3">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="#3a2a00" stroke-width="1.6"><path d="M4 5h16v11H4z"/><path d="M2 19h20"/></svg>
+      <div><h3>Compatibilidad</h3><p>Funciona con gran variedad de hardware y software.</p></div>
+    </div>
+    <div class="tile c4 t-h2">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M12 3l7 3.5v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9v-5L12 3z"/></svg>
+      <div><h3>Seguridad</h3><p>Incluye antivirus (Defender), firewall y actualizaciones automáticas.</p></div>
+    </div>
+    <div class="tile c5">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="3"/></svg>
+      <div><h3>Personalización</h3><p>Temas, fondos, accesibilidad y ajustes a gusto del usuario.</p></div>
+    </div>
+    <div class="tile c6 t-w2">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="3" y="11" width="7" height="7" rx="1"/><rect x="14" y="6" width="7" height="12" rx="1"/></svg>
+      <div><h3>Explorador de archivos</h3><p>Organiza carpetas y documentos de forma visual.</p></div>
+    </div>
+    <div class="tile c1 t-w2">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>
+      <div><h3>Conectividad</h3><p>Wi-Fi, Bluetooth y redes para compartir e imprimir con facilidad.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="versiones">
+  <div class="section-head">
+    <span class="eyebrow mono">Evolución</span>
+    <h2>Línea de tiempo de versiones</h2>
+  </div>
+  <div class="timeline">
+    <div class="tl-item"><span class="yr">1985</span><h3>Windows 1.0</h3><p>Primera versión: ventanas e íconos sobre MS-DOS.</p></div>
+    <div class="tl-item"><span class="yr">1995</span><h3>Windows 95</h3><p>Introduce el botón "Inicio" y la barra de tareas.</p></div>
+    <div class="tl-item"><span class="yr">2001</span><h3>Windows XP</h3><p>Estabilidad y una de las versiones más usadas de la historia.</p></div>
+    <div class="tl-item"><span class="yr">2009</span><h3>Windows 7</h3><p>Interfaz refinada y mejor rendimiento.</p></div>
+    <div class="tl-item"><span class="yr">2015</span><h3>Windows 10</h3><p>Actualizaciones continuas y asistente integrado.</p></div>
+    <div class="tl-item"><span class="yr">2021</span><h3>Windows 11</h3><p>Diseño renovado, centrado y con IA integrada (Copilot).</p></div>
+  </div>
+</section>
+
+<!-- USOS -->
+<section id="usos">
+  <div class="section-head">
+    <span class="eyebrow mono">Usos</span>
+    <h2>¿Para qué se utiliza Windows?</h2>
+    <p>Del salón de clases a la oficina, pasando por el diseño y los videojuegos.</p>
+  </div>
+  <div class="uses-grid">
+    <div class="use-card">
+      <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19l5-4 4 3 7-9"/><path d="M4 5h16v10H4z"/></svg></div>
+      <h3>Educación</h3><p>Uso en escuelas y universidades para tareas, investigación y clases virtuales.</p>
+    </div>
+    <div class="use-card">
+      <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg></div>
+      <h3>Oficina y productividad</h3><p>Word, Excel y otras herramientas para documentos, hojas de cálculo y presentaciones.</p>
+    </div>
+    <div class="use-card">
+      <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M4 12h4M16 12h4M12 4v4M12 16v4"/></svg></div>
+      <h3>Diseño y multimedia</h3><p>Edición de imagen, video y sonido con software gráfico especializado.</p>
+    </div>
+    <div class="use-card">
+      <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 4l8 8-8 8"/></svg></div>
+      <h3>Programación</h3><p>Entornos de desarrollo para crear software, apps y páginas web.</p>
+    </div>
+    <div class="use-card">
+      <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r="1"/><circle cx="16" cy="12" r="1"/></svg></div>
+      <h3>Videojuegos</h3><p>Amplia biblioteca de juegos y compatibilidad con tarjetas gráficas.</p>
+    </div>
+    <div class="use-card">
+      <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="7" width="16" height="11" rx="2"/><path d="M9 7V5h6v2"/></svg></div>
+      <h3>Empresas</h3><p>Gestión de redes, archivos compartidos y servidores (Windows Server).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ACTIVIDAD INTERACTIVA -->
+<section id="actividad">
+  <div class="section-head">
+    <span class="eyebrow mono">Actividad interactiva</span>
+    <h2>Pon a prueba lo que aprendiste</h2>
+    <p>Responde las preguntas y descubre tu puntaje al final.</p>
+  </div>
+
+  <div class="quiz-window">
+    <div class="quiz-titlebar">
+      <span><span class="panes" style="display:inline-grid; vertical-align:middle; margin-right:8px;"><span></span><span></span><span></span><span></span></span>quiz-windows.app</span>
+      <span id="quiz-counter">Pregunta 1 / 6</span>
+    </div>
+    <div class="quiz-body" id="quiz-container">
+      <div class="quiz-progress">
+        <span class="score" id="quiz-score">Puntaje: 0 / 6</span>
+        <div class="bar-track"><div class="bar-fill" id="quiz-bar"></div></div>
+      </div>
+      <div id="quiz-question"></div>
+      <div class="options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-footer">
+        <button class="btn btn-primary" id="quiz-next" style="display:none;">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="credits">Infografía interactiva sobre Windows — hecha para actividad académica.</footer>
+
+<!-- TASKBAR -->
+<div class="taskbar">
+  <button class="start-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" fill="#fff"/><rect x="13" y="3" width="8" height="8" fill="#fff"/><rect x="3" y="13" width="8" height="8" fill="#fff"/><rect x="13" y="13" width="8" height="8" fill="#fff"/></svg>
+    Inicio
+  </button>
+  <div class="taskbar-search">🔍 Buscar en esta infografía…</div>
+  <nav class="task-nav">
+    <a href="#caracteristicas"><span class="label">Características</span></a>
+    <a href="#versiones"><span class="label">Versiones</span></a>
+    <a href="#usos"><span class="label">Usos</span></a>
+    <a href="#actividad"><span class="label">🎮 Actividad</span></a>
+  </nav>
+  <div class="clock" id="taskbar-clock">--:--</div>
+</div>
+
+<script>
+  // live clock, like a real taskbar
+  function tick(){
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2,'0');
+    const mm = String(d.getMinutes()).padStart(2,'0');
+    document.getElementById('taskbar-clock').textContent = hh+':'+mm;
+  }
+  tick(); setInterval(tick, 1000*15);
+
+  // ---- Quiz data ----
+  const quiz = [
+    {
+      q: "¿Qué es Windows?",
+      options: ["Un navegador web", "Un sistema operativo", "Un antivirus", "Un lenguaje de programación"],
+      correct: 1,
+      explain: "Windows es el sistema operativo de Microsoft que administra el hardware y permite ejecutar programas."
+    },
+    {
+      q: "¿Cuál de las siguientes es una característica de Windows?",
+      options: ["No permite multitarea", "Interfaz gráfica de usuario (GUI)", "Solo funciona con comandos de texto", "No recibe actualizaciones"],
+      correct: 1,
+      explain: "Su interfaz gráfica con ventanas, íconos y menús es una de sus características principales."
+    },
+    {
+      q: "¿Qué herramienta de Windows sirve para organizar archivos y carpetas?",
+      options: ["Calculadora", "Panel de audio", "Explorador de archivos", "Bloc de dibujo"],
+      correct: 2,
+      explain: "El Explorador de archivos permite ver, mover y organizar documentos y carpetas."
+    },
+    {
+      q: "¿Cuál fue la primera versión de Windows?",
+      options: ["Windows Cloud", "Windows 1.0", "Windows Ultra", "Windows 15"],
+      correct: 1,
+      explain: "Windows 1.0 se lanzó en 1985, dando inicio a la serie de sistemas operativos con interfaz gráfica."
+    },
+    {
+      q: "¿Para qué se usa Windows en las empresas?",
+      options: ["Solo para jugar videojuegos", "Únicamente para ver videos", "No se usa en empresas", "Gestionar redes, documentos y servidores"],
+      correct: 3,
+      explain: "En entornos empresariales se usa para administrar redes, archivos compartidos y servidores (Windows Server)."
+    },
+    {
+      q: "¿Qué aplicación de Windows permite instalar programas de forma segura?",
+      options: ["Bloc de notas", "Reproductor de música", "Microsoft Store", "Explorador de archivos"],
+      correct: 2,
+      explain: "Microsoft Store ofrece aplicaciones verificadas para instalar de forma segura."
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  const qEl = document.getElementById('quiz-question');
+  const optsEl = document.getElementById('quiz-options');
+  const feedbackEl = document.getElementById('quiz-feedback');
+  const nextBtn = document.getElementById('quiz-next');
+  const counterEl = document.getElementById('quiz-counter');
+  const scoreEl = document.getElementById('quiz-score');
+  const barEl = document.getElementById('quiz-bar');
+  const container = document.getElementById('quiz-container');
+
+  function renderQuestion(){
+    const item = quiz[current];
+    qEl.textContent = item.q;
+    optsEl.innerHTML = '';
+    feedbackEl.textContent = '';
+    nextBtn.style.display = 'none';
+    counterEl.textContent = `Pregunta ${current+1} / ${quiz.length}`;
+    scoreEl.textContent = `Puntaje: ${score} / ${quiz.length}`;
+    barEl.style.width = `${(current/quiz.length)*100}%`;
+
+    item.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.addEventListener('click', () => selectAnswer(i, b));
+      optsEl.appendChild(b);
+    });
+  }
+
+  function selectAnswer(i, btnEl){
+    const item = quiz[current];
+    const allBtns = optsEl.querySelectorAll('.opt-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    if(i === item.correct){
+      btnEl.classList.add('correct');
+      score++;
+      feedbackEl.textContent = '✅ ¡Correcto! ' + item.explain;
+    } else {
+      btnEl.classList.add('wrong');
+      allBtns[item.correct].classList.add('correct');
+      feedbackEl.textContent = '❌ ' + item.explain;
+    }
+    scoreEl.textContent = `Puntaje: ${score} / ${quiz.length}`;
+    nextBtn.style.display = 'inline-flex';
+    nextBtn.textContent = (current === quiz.length - 1) ? 'Ver resultado →' : 'Siguiente →';
+  }
+
+  nextBtn.addEventListener('click', () => {
+    current++;
+    if(current < quiz.length){
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  });
+
+  function showResult(){
+    barEl.style.width = '100%';
+    counterEl.textContent = 'Resultado';
+    const pct = Math.round((score/quiz.length)*100);
+    let msg = '¡Sigue practicando!';
+    if(pct >= 80) msg = '¡Excelente dominio de Windows!';
+    else if(pct >= 50) msg = '¡Buen trabajo, vas por buen camino!';
+
+    container.innerHTML = `
+      <div class="quiz-result">
+        <div class="big">${score} / ${quiz.length}</div>
+        <p>${msg}</p>
+        <div class="quiz-footer" style="justify-content:center; margin-top:20px;">
+          <button class="btn btn-primary" id="quiz-restart">Reintentar actividad</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('quiz-restart').addEventListener('click', () => {
+      current = 0; score = 0;
+      container.innerHTML = `
+        <div class="quiz-progress">
+          <span class="score" id="quiz-score">Puntaje: 0 / ${quiz.length}</span>
+          <div class="bar-track"><div class="bar-fill" id="quiz-bar"></div></div>
+        </div>
+        <div id="quiz-question"></div>
+        <div class="options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+        <div class="quiz-footer"><button class="btn btn-primary" id="quiz-next" style="display:none;">Siguiente →</button></div>
+      `;
+      // re-bind references
+      window.location.hash = '#actividad';
+      location.reload();
+    });
+  }
+
+  renderQuestion();
+</script>
+
+</body>
+</html>
